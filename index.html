@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lukia — The Fire Within</title>
+    <meta name="description" content="A Framework for Sustaining the Fire of Motivation. Part of Dreemz.">
+    <meta property="og:title" content="Lukia — The Fire Within">
+    <meta property="og:description" content="A Framework for Sustaining the Fire of Motivation">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void: #050508;
+            --deep-space: #0a0a12;
+            --cosmic-purple: #1a0f2e;
+            --nebula: #2d1b4e;
+            --ember: #ff4d00;
+            --flame: #ff8c00;
+            --gold: #ffb700;
+            --pale-gold: #ffe5a0;
+            --white-hot: #fff8e7;
+            --soft-white: #e8e0d0;
+            --problem-color: #a78bfa;
+            --solution-color: #34d399;
+            --patch-color: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--ember) var(--void);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 300;
+            background: var(--void);
+            color: var(--soft-white);
+            overflow-x: hidden;
+            cursor: none;
+            line-height: 1.6;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease, border-color 0.3s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+        }
+
+        .cursor.hover {
+            transform: scale(2);
+            border-color: var(--ember);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--void);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--ember), var(--gold));
+            border-radius: 2px;
+        }
+
+        /* ==================== LOADING SCREEN ==================== */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--void);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-flame {
+            width: 60px;
+            height: 100px;
+            position: relative;
+        }
+
+        .loader-flame::before,
+        .loader-flame::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        }
+
+        .loader-flame::before {
+            width: 40px;
+            height: 80px;
+            background: linear-gradient(to top, var(--ember), var(--flame), var(--gold));
+            animation: loaderFlame 0.8s ease-in-out infinite;
+        }
+
+        .loader-flame::after {
+            width: 20px;
+            height: 50px;
+            background: linear-gradient(to top, var(--gold), var(--white-hot));
+            animation: loaderFlame 0.6s ease-in-out infinite 0.1s;
+        }
+
+        @keyframes loaderFlame {
+            0%, 100% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+            50% { transform: translateX(-50%) scaleY(1.1) scaleX(0.9); }
+        }
+
+        .loader-text {
+            margin-top: 2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--pale-gold);
+            letter-spacing: 0.3em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ==================== COSMIC BACKGROUND ==================== */
+        .cosmic-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .cosmic-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .nebula-bg {
+            background:
+                radial-gradient(ellipse at 15% 30%, rgba(45, 27, 78, 0.4) 0%, transparent 40%),
+                radial-gradient(ellipse at 85% 70%, rgba(26, 15, 46, 0.5) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 100%, rgba(255, 77, 0, 0.05) 0%, transparent 30%),
+                var(--void);
+        }
+
+        .stars-layer {
+            background-image:
+                radial-gradient(1px 1px at 20px 30px, var(--pale-gold), transparent),
+                radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 50px 160px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1px 1px at 90px 40px, var(--pale-gold), transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.7), transparent),
+                radial-gradient(1.5px 1.5px at 160px 120px, var(--gold), transparent);
+            background-size: 200px 200px;
+            animation: starsMove 100s linear infinite;
+        }
+
+        @keyframes starsMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(-200px); }
+        }
+
+        .grain-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            mix-blend-mode: overlay;
+        }
+
+        /* ==================== WEBGL CANVAS ==================== */
+        #fire-canvas {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+            mask-image: linear-gradient(to top, black 0%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to top, black 0%, transparent 100%);
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ==================== TYPOGRAPHY ==================== */
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+        }
+
+        h1 {
+            font-size: clamp(4rem, 15vw, 12rem);
+            letter-spacing: -0.02em;
+            line-height: 0.9;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            letter-spacing: -0.01em;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+        }
+
+        p {
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            max-width: 50ch;
+            opacity: 0.7;
+        }
+
+        /* ==================== SECTIONS ==================== */
+        section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2rem;
+            z-index: 2;
+        }
+
+        .section-content {
+            max-width: 1400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+
+        /* ==================== HERO ==================== */
+        #hero {
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-title h1 {
+            background: linear-gradient(
+                135deg,
+                var(--white-hot) 0%,
+                var(--pale-gold) 25%,
+                var(--gold) 50%,
+                var(--flame) 75%,
+                var(--ember) 100%
+            );
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 8s ease-in-out infinite;
+            filter: drop-shadow(0 0 60px rgba(255, 140, 0, 0.3));
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1.1rem, 3vw, 1.6rem);
+            color: var(--soft-white);
+            opacity: 0.6;
+            margin-top: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .hero-tagline {
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            opacity: 0.5;
+        }
+
+        .scroll-cta {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-cta:hover {
+            opacity: 0.8;
+        }
+
+        .scroll-cta span {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--pale-gold);
+            opacity: 0.5;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { transform: scaleY(1); opacity: 0.5; }
+            50% { transform: scaleY(1.2); opacity: 1; }
+        }
+
+        /* ==================== INTRO QUOTE ==================== */
+        #intro {
+            background: radial-gradient(ellipse at center, rgba(45, 27, 78, 0.15) 0%, transparent 60%);
+        }
+
+        .quote-block {
+            position: relative;
+            max-width: 800px;
+            padding: 4rem;
+        }
+
+        .quote-mark {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            font-size: 15rem;
+            color: var(--gold);
+            opacity: 0.08;
+            line-height: 1;
+        }
+
+        .quote-mark.open { top: -2rem; left: -1rem; }
+        .quote-mark.close { bottom: -6rem; right: -1rem; }
+
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-style: italic;
+            line-height: 1.5;
+            color: var(--soft-white);
+            opacity: 0.9;
+        }
+
+        /* ==================== SPARK FORMULA ==================== */
+        #spark {
+            padding: 8rem 2rem;
+        }
+
+        .formula-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 4rem 0;
+            flex-wrap: wrap;
+        }
+
+        .formula-card {
+            position: relative;
+            padding: 2rem 2.5rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .formula-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 1px;
+            background: linear-gradient(135deg, var(--border-start), var(--border-end));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .formula-card:hover::before {
+            opacity: 1;
+        }
+
+        .formula-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        .formula-card.problem {
+            --border-start: var(--problem-color);
+            --border-end: rgba(167, 139, 250, 0.3);
+            background: rgba(167, 139, 250, 0.08);
+        }
+
+        .formula-card.solution {
+            --border-start: var(--solution-color);
+            --border-end: rgba(52, 211, 153, 0.3);
+            background: rgba(52, 211, 153, 0.08);
+        }
+
+        .formula-card.spark-result {
+            --border-start: var(--flame);
+            --border-end: var(--ember);
+            background: linear-gradient(135deg, rgba(255, 140, 0, 0.15) 0%, rgba(255, 77, 0, 0.1) 100%);
+            box-shadow: 0 0 60px rgba(255, 140, 0, 0.2);
+        }
+
+        .formula-card.spark-result:hover {
+            box-shadow: 0 0 80px rgba(255, 140, 0, 0.4);
+        }
+
+        .formula-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .formula-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+        }
+
+        .formula-card.problem .formula-title { color: var(--problem-color); }
+        .formula-card.solution .formula-title { color: var(--solution-color); }
+        .formula-card.spark-result .formula-title {
+            background: linear-gradient(135deg, var(--gold), var(--ember));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .formula-operator {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            opacity: 0.4;
+        }
+
+        /* Spark explosion container */
+        .spark-explosion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* ==================== LIVING TREE ==================== */
+        #tree {
+            min-height: 150vh;
+            padding: 8rem 2rem;
+        }
+
+        .tree-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 4rem auto;
+        }
+
+        .tree-canvas-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/12;
+        }
+
+        #tree-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .tree-legend {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .legend-dot.problem { background: var(--problem-color); color: var(--problem-color); }
+        .legend-dot.solution { background: var(--solution-color); color: var(--solution-color); }
+        .legend-dot.patch { background: var(--patch-color); color: var(--patch-color); }
+
+        /* ==================== VIRTUOUS CYCLE ==================== */
+        #cycle {
+            padding: 8rem 2rem;
+            background: radial-gradient(ellipse at center, rgba(26, 15, 46, 0.3) 0%, transparent 50%);
+        }
+
+        .cycle-container {
+            position: relative;
+            width: min(600px, 90vw);
+            height: min(600px, 90vw);
+            margin: 4rem auto;
+        }
+
+        .cycle-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .cycle-ring {
+            fill: none;
+            stroke: rgba(255, 183, 0, 0.1);
+            stroke-width: 1;
+        }
+
+        .cycle-flow {
+            fill: none;
+            stroke: url(#cycleGradient);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 1200;
+            stroke-dashoffset: 1200;
+            animation: flowDash 8s linear infinite;
+        }
+
+        @keyframes flowDash {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .cycle-node-group {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .cycle-node-group:hover {
+            transform: scale(1.1);
+        }
+
+        .cycle-node-bg {
+            fill: var(--void);
+            stroke: rgba(255, 183, 0, 0.3);
+            stroke-width: 1;
+            transition: all 0.3s ease;
+        }
+
+        .cycle-node-group:hover .cycle-node-bg {
+            stroke: var(--gold);
+            filter: drop-shadow(0 0 20px rgba(255, 183, 0, 0.4));
+        }
+
+        .cycle-node-group.active .cycle-node-bg {
+            stroke: var(--ember);
+            fill: rgba(255, 77, 0, 0.1);
+            filter: drop-shadow(0 0 30px rgba(255, 77, 0, 0.5));
+        }
+
+        .cycle-node-text {
+            fill: var(--soft-white);
+            font-size: 11px;
+            font-family: 'Outfit', sans-serif;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .cycle-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .cycle-flame {
+            font-size: 4rem;
+            animation: cycleFlame 2s ease-in-out infinite;
+        }
+
+        @keyframes cycleFlame {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
+        .cycle-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--pale-gold);
+            margin-top: 0.5rem;
+        }
+
+        /* ==================== EROSION SLIDER ==================== */
+        #erosion {
+            padding: 8rem 2rem;
+        }
+
+        .erosion-interactive {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 4rem auto;
+        }
+
+        .erosion-scene {
+            position: relative;
+            height: 450px;
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(10, 10, 18, 0.95) 0%, rgba(5, 5, 8, 0.98) 100%);
+            border: 1px solid rgba(255, 183, 0, 0.1);
+        }
+
+        .erosion-fog {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 30% 50%, rgba(100, 80, 130, 0.6) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 40%, rgba(80, 60, 110, 0.5) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 70%, rgba(60, 50, 90, 0.4) 0%, transparent 40%);
+            animation: fogSwirl 15s ease-in-out infinite;
+            transition: opacity 0.8s ease;
+        }
+
+        @keyframes fogSwirl {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(20px, -10px) scale(1.05); }
+            66% { transform: translate(-15px, 15px) scale(0.98); }
+        }
+
+        .erosion-flame-container {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: all 0.8s ease;
+        }
+
+        .erosion-flame {
+            position: relative;
+            width: 80px;
+            height: 150px;
+        }
+
+        .flame-layer {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            filter: blur(8px);
+            transition: all 0.8s ease;
+        }
+
+        .flame-outer {
+            width: 80px;
+            height: 150px;
+            background: linear-gradient(to top, var(--ember) 0%, var(--flame) 50%, transparent 100%);
+            animation: flameOuter 1.5s ease-in-out infinite;
+        }
+
+        .flame-mid {
+            width: 50px;
+            height: 120px;
+            background: linear-gradient(to top, var(--flame) 0%, var(--gold) 50%, transparent 100%);
+            animation: flameMid 1.2s ease-in-out infinite 0.1s;
+        }
+
+        .flame-inner {
+            width: 25px;
+            height: 80px;
+            background: linear-gradient(to top, var(--gold) 0%, var(--white-hot) 50%, transparent 100%);
+            filter: blur(5px);
+            animation: flameInner 1s ease-in-out infinite 0.2s;
+        }
+
+        @keyframes flameOuter {
+            0%, 100% { transform: translateX(-50%) scaleX(1) scaleY(1); }
+            50% { transform: translateX(-50%) scaleX(0.9) scaleY(1.1); }
+        }
+
+        @keyframes flameMid {
+            0%, 100% { transform: translateX(-50%) scaleX(1) scaleY(1); }
+            50% { transform: translateX(-50%) scaleX(1.1) scaleY(0.95); }
+        }
+
+        @keyframes flameInner {
+            0%, 100% { transform: translateX(-50%) scaleX(1) scaleY(1); }
+            50% { transform: translateX(-50%) scaleX(0.85) scaleY(1.15); }
+        }
+
+        .erosion-rays {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 300px;
+            background: conic-gradient(
+                from 220deg at 50% 100%,
+                transparent 0deg,
+                rgba(255, 183, 0, 0.15) 15deg,
+                transparent 30deg,
+                rgba(255, 140, 0, 0.1) 45deg,
+                transparent 60deg,
+                rgba(255, 183, 0, 0.12) 75deg,
+                transparent 90deg,
+                rgba(255, 183, 0, 0.08) 105deg,
+                transparent 120deg,
+                transparent 360deg
+            );
+            animation: raysRotate 20s linear infinite;
+            transition: opacity 0.8s ease;
+            opacity: 0;
+        }
+
+        @keyframes raysRotate {
+            from { transform: translateX(-50%) rotate(0deg); }
+            to { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        .erosion-labels {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 3rem;
+        }
+
+        .erosion-label {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            transition: all 0.5s ease;
+        }
+
+        .erosion-label.erosion { color: rgba(150, 130, 170, 0.6); }
+        .erosion-label.clarity { color: var(--gold); opacity: 0.4; }
+
+        .slider-container {
+            margin-top: 2rem;
+            padding: 0 1rem;
+        }
+
+        .clarity-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, rgba(150, 130, 170, 0.3), var(--gold));
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .clarity-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle at center, var(--white-hot) 0%, var(--gold) 50%, var(--flame) 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 183, 0, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .clarity-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 30px rgba(255, 183, 0, 0.8);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            opacity: 0.5;
+        }
+
+        /* ==================== PRINCIPLES ==================== */
+        #principles {
+            padding: 8rem 2rem;
+        }
+
+        .principles-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 4rem auto;
+        }
+
+        .principle-card {
+            position: relative;
+            padding: 2rem;
+            background: rgba(10, 10, 18, 0.6);
+            border: 1px solid rgba(255, 183, 0, 0.08);
+            border-radius: 16px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .principle-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .principle-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 183, 0, 0.2);
+            background: rgba(20, 15, 30, 0.8);
+        }
+
+        .principle-card:hover::before {
+            opacity: 1;
+        }
+
+        .principle-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 400;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--ember) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 1rem;
+            transition: opacity 0.3s ease;
+        }
+
+        .principle-card:hover .principle-number {
+            opacity: 0.6;
+        }
+
+        .principle-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(232, 224, 208, 0.8);
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            position: relative;
+            padding: 6rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 183, 0, 0.08);
+        }
+
+        .footer-flame {
+            width: 40px;
+            height: 70px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        .footer-flame::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 60px;
+            background: linear-gradient(to top, var(--ember) 0%, var(--flame) 40%, var(--gold) 70%, transparent 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            filter: blur(8px);
+            animation: footerFlame 2s ease-in-out infinite;
+        }
+
+        @keyframes footerFlame {
+            0%, 100% { transform: translateX(-50%) scaleY(1); opacity: 0.7; }
+            50% { transform: translateX(-50%) scaleY(1.15); opacity: 1; }
+        }
+
+        .footer-quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1.1rem, 3vw, 1.5rem);
+            color: var(--pale-gold);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            opacity: 0.8;
+        }
+
+        .footer-brand {
+            font-size: 0.8rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            opacity: 0.4;
+        }
+
+        .footer-brand a {
+            color: var(--gold);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-brand a:hover {
+            opacity: 1;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .cursor, .cursor-dot { display: none; }
+            body { cursor: auto; }
+
+            .formula-visual {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .formula-operator {
+                transform: rotate(90deg);
+            }
+
+            .erosion-labels {
+                padding: 0 1.5rem;
+            }
+
+            .cycle-container {
+                transform: scale(0.9);
+            }
+        }
+
+        /* ==================== UTILITY ==================== */
+        .gold-text {
+            color: var(--gold);
+        }
+
+        .glow {
+            filter: drop-shadow(0 0 20px currentColor);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-flame"></div>
+        <div class="loader-text">IGNITING</div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-dot" id="cursor-dot"></div>
+
+    <!-- Cosmic Background -->
+    <div class="cosmic-container">
+        <div class="cosmic-layer nebula-bg"></div>
+        <div class="cosmic-layer stars-layer"></div>
+        <div class="cosmic-layer grain-overlay"></div>
+    </div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Spark Explosion Container -->
+    <div class="spark-explosion" id="spark-explosion"></div>
+
+    <!-- ==================== HERO ==================== -->
+    <section id="hero">
+        <div class="section-content">
+            <div class="hero-title reveal">
+                <h1>Lukia</h1>
+            </div>
+            <p class="hero-subtitle reveal reveal-delay-1">The Fire Within</p>
+            <p class="hero-tagline reveal reveal-delay-2">A Framework for Sustaining Motivation</p>
+        </div>
+        <div class="scroll-cta" id="scroll-cta">
+            <span>Discover</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ==================== INTRO QUOTE ==================== -->
+    <section id="intro">
+        <div class="quote-block reveal">
+            <span class="quote-mark open">"</span>
+            <p class="quote-text">
+                The story we tell ourselves about our future success
+                is the fuel that keeps the fire burning.
+            </p>
+            <span class="quote-mark close">"</span>
+        </div>
+    </section>
+
+    <!-- ==================== SPARK FORMULA ==================== -->
+    <section id="spark">
+        <div class="section-content">
+            <h2 class="reveal">The Spark Formula</h2>
+            <p class="reveal reveal-delay-1">Motivation ignites when a relevant problem meets a realistic solution</p>
+
+            <div class="formula-visual">
+                <div class="formula-card problem reveal reveal-delay-2" data-hover="true">
+                    <div class="formula-label">Condition 1</div>
+                    <div class="formula-title">Relevant Problem</div>
+                </div>
+                <span class="formula-operator reveal reveal-delay-2">+</span>
+                <div class="formula-card solution reveal reveal-delay-3" data-hover="true">
+                    <div class="formula-label">Condition 2</div>
+                    <div class="formula-title">Realistic Solution</div>
+                </div>
+                <span class="formula-operator reveal reveal-delay-3">=</span>
+                <div class="formula-card spark-result reveal reveal-delay-4" id="spark-trigger" data-hover="true">
+                    <div class="formula-label">Result</div>
+                    <div class="formula-title">✦ The Spark ✦</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LIVING TREE ==================== -->
+    <section id="tree">
+        <div class="section-content">
+            <h2 class="reveal">The Living Tree</h2>
+            <p class="reveal reveal-delay-1">Your dream grows through problems identified, solutions proposed, and patches applied</p>
+
+            <div class="tree-wrapper reveal reveal-delay-2">
+                <div class="tree-canvas-container">
+                    <canvas id="tree-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="tree-legend reveal reveal-delay-3">
+                <div class="legend-item">
+                    <div class="legend-dot problem"></div>
+                    <span>Problems</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot solution"></div>
+                    <span>Solutions</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot patch"></div>
+                    <span>Patches</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== VIRTUOUS CYCLE ==================== -->
+    <section id="cycle">
+        <div class="section-content">
+            <h2 class="reveal">The Virtuous Cycle</h2>
+            <p class="reveal reveal-delay-1">Motivation feeds on feedback and grows stronger with each iteration</p>
+
+            <div class="cycle-container reveal reveal-delay-2">
+                <svg class="cycle-svg" viewBox="0 0 600 600">
+                    <defs>
+                        <linearGradient id="cycleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color: var(--gold); stop-opacity: 1" />
+                            <stop offset="50%" style="stop-color: var(--flame); stop-opacity: 1" />
+                            <stop offset="100%" style="stop-color: var(--ember); stop-opacity: 1" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Outer ring -->
+                    <circle class="cycle-ring" cx="300" cy="300" r="220"/>
+
+                    <!-- Flow path -->
+                    <circle class="cycle-flow" cx="300" cy="300" r="220"/>
+
+                    <!-- Nodes -->
+                    <g class="cycle-node-group" data-index="0" transform="translate(300, 80)">
+                        <rect class="cycle-node-bg" x="-55" y="-18" width="110" height="36" rx="18"/>
+                        <text class="cycle-node-text">Share Dream</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="1" transform="translate(475, 145)">
+                        <rect class="cycle-node-bg" x="-55" y="-18" width="110" height="36" rx="18"/>
+                        <text class="cycle-node-text">Get Feedback</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="2" transform="translate(520, 300)">
+                        <rect class="cycle-node-bg" x="-60" y="-18" width="120" height="36" rx="18"/>
+                        <text class="cycle-node-text">Feel Resistance</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="3" transform="translate(475, 455)">
+                        <rect class="cycle-node-bg" x="-65" y="-18" width="130" height="36" rx="18"/>
+                        <text class="cycle-node-text">Sharpen Problems</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="4" transform="translate(300, 520)">
+                        <rect class="cycle-node-bg" x="-55" y="-18" width="110" height="36" rx="18"/>
+                        <text class="cycle-node-text">Add Solutions</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="5" transform="translate(125, 455)">
+                        <rect class="cycle-node-bg" x="-55" y="-18" width="110" height="36" rx="18"/>
+                        <text class="cycle-node-text">Strengthen</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="6" transform="translate(80, 300)">
+                        <rect class="cycle-node-bg" x="-55" y="-18" width="110" height="36" rx="18"/>
+                        <text class="cycle-node-text">Peak Energy</text>
+                    </g>
+                    <g class="cycle-node-group" data-index="7" transform="translate(125, 145)">
+                        <rect class="cycle-node-bg" x="-60" y="-18" width="120" height="36" rx="18"/>
+                        <text class="cycle-node-text">Attract Others</text>
+                    </g>
+                </svg>
+
+                <div class="cycle-center">
+                    <div class="cycle-flame">🔥</div>
+                    <div class="cycle-label">Motivation</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== EROSION VS CLARITY ==================== -->
+    <section id="erosion">
+        <div class="section-content">
+            <h2 class="reveal">Erosion vs Clarity</h2>
+            <p class="reveal reveal-delay-1">Drag the slider to see how awareness transforms fog into fire</p>
+
+            <div class="erosion-interactive reveal reveal-delay-2">
+                <div class="erosion-scene" id="erosion-scene">
+                    <div class="erosion-fog" id="erosion-fog"></div>
+                    <div class="erosion-rays" id="erosion-rays"></div>
+                    <div class="erosion-flame-container" id="erosion-flame-container">
+                        <div class="erosion-flame">
+                            <div class="flame-layer flame-outer"></div>
+                            <div class="flame-layer flame-mid"></div>
+                            <div class="flame-layer flame-inner"></div>
+                        </div>
+                    </div>
+                    <div class="erosion-labels">
+                        <span class="erosion-label erosion" id="label-erosion">Erosion</span>
+                        <span class="erosion-label clarity" id="label-clarity">Clarity</span>
+                    </div>
+                </div>
+
+                <div class="slider-container">
+                    <input type="range" class="clarity-slider" id="clarity-slider" min="0" max="100" value="20">
+                    <div class="slider-labels">
+                        <span>Fog & Doubt</span>
+                        <span>Awareness & Definition</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PRINCIPLES ==================== -->
+    <section id="principles">
+        <div class="section-content">
+            <h2 class="reveal">The Principles</h2>
+            <p class="reveal reveal-delay-1">Thirteen truths for sustaining the fire</p>
+
+            <div class="principles-container">
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">01</div>
+                    <p class="principle-text">Motivation is the best available predictor of dream achievement</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">02</div>
+                    <p class="principle-text">Motivation runs on narrative — the story we tell ourselves</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">03</div>
+                    <p class="principle-text">The spark: relevant problem + realistic solution</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">04</div>
+                    <p class="principle-text">Formulation matters — short, sharp, listener-centric</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">05</div>
+                    <p class="principle-text">Reactions are diagnostic — they reveal what needs work</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">06</div>
+                    <p class="principle-text">Wisdom of crowds exceeds individual opinions</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">07</div>
+                    <p class="principle-text">Structure evolves through challenges and patches</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">08</div>
+                    <p class="principle-text">Completeness sustains — gaps create doubt</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">09</div>
+                    <p class="principle-text">Erosion comes from unaddressed fog</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">10</div>
+                    <p class="principle-text">Awareness is the first cure</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">11</div>
+                    <p class="principle-text">Externalization accelerates growth</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">12</div>
+                    <p class="principle-text">The tree is alive — continuously growing</p>
+                </div>
+                <div class="principle-card reveal" data-hover="true">
+                    <div class="principle-number">13</div>
+                    <p class="principle-text">Inability to sustain is itself a signal</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        <div class="footer-flame"></div>
+        <p class="footer-quote reveal">
+            "Keep the fire alive — ignite it, fuel it, remove obstacles."
+        </p>
+        <div class="footer-brand reveal reveal-delay-1">
+            Part of <a href="#">Dreemz</a> — An app for achieving dreams
+        </div>
+    </footer>
+
+    <script>
+        // ==================== LOADER ====================
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                document.querySelectorAll('#hero .reveal').forEach((el, i) => {
+                    setTimeout(() => el.classList.add('visible'), i * 200);
+                });
+            }, 1500);
+        });
+
+        // ==================== CUSTOM CURSOR ====================
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursor-dot');
+        let cursorX = 0, cursorY = 0;
+        let dotX = 0, dotY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+        });
+
+        function animateCursor() {
+            dotX += (cursorX - dotX) * 0.5;
+            dotY += (cursorY - dotY) * 0.5;
+
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+            cursorDot.style.left = dotX - 2 + 'px';
+            cursorDot.style.top = dotY - 2 + 'px';
+
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effect
+        document.querySelectorAll('[data-hover="true"], a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // ==================== PARTICLE SYSTEM ====================
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseTrailEnabled = true;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor(x, y, options = {}) {
+                this.x = x;
+                this.y = y;
+                this.size = options.size || Math.random() * 3 + 1;
+                this.speedX = options.speedX || (Math.random() - 0.5) * 2;
+                this.speedY = options.speedY || -Math.random() * 2 - 1;
+                this.life = 1;
+                this.decay = options.decay || 0.015;
+                this.hue = options.hue || 30 + Math.random() * 20;
+                this.saturation = options.saturation || 100;
+                this.lightness = options.lightness || 50 + Math.random() * 20;
+                this.gravity = options.gravity || 0;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.speedY += this.gravity;
+                this.life -= this.decay;
+                this.size *= 0.98;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, ${this.saturation}%, ${this.lightness}%, ${this.life})`;
+                ctx.fill();
+            }
+        }
+
+        // Ambient rising particles
+        function createAmbientParticles() {
+            if (particles.length < 80 && Math.random() < 0.08) {
+                particles.push(new Particle(
+                    Math.random() * canvas.width,
+                    canvas.height + 10,
+                    { decay: 0.003, size: Math.random() * 2 + 0.5 }
+                ));
+            }
+        }
+
+        // Mouse trail
+        document.addEventListener('mousemove', (e) => {
+            if (mouseTrailEnabled && Math.random() < 0.4) {
+                particles.push(new Particle(e.clientX, e.clientY, {
+                    decay: 0.025,
+                    size: Math.random() * 2 + 1
+                }));
+            }
+        });
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            createAmbientParticles();
+
+            particles = particles.filter(p => p.life > 0 && p.size > 0.1);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ==================== SCROLL REVEAL ====================
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ==================== SPARK EXPLOSION ====================
+        const sparkTrigger = document.getElementById('spark-trigger');
+
+        function createSparkExplosion(x, y) {
+            const count = 50;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+                const velocity = 5 + Math.random() * 10;
+
+                setTimeout(() => {
+                    particles.push(new Particle(x, y, {
+                        speedX: Math.cos(angle) * velocity,
+                        speedY: Math.sin(angle) * velocity,
+                        size: Math.random() * 4 + 2,
+                        decay: 0.02,
+                        gravity: 0.1,
+                        hue: 25 + Math.random() * 30
+                    }));
+                }, i * 5);
+            }
+        }
+
+        sparkTrigger.addEventListener('click', (e) => {
+            const rect = sparkTrigger.getBoundingClientRect();
+            createSparkExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        });
+
+        // ==================== LIVING TREE CANVAS ====================
+        const treeCanvas = document.getElementById('tree-canvas');
+        const treeCtx = treeCanvas.getContext('2d');
+        let treeAnimationId;
+        let treeNodes = [];
+        let treeBranches = [];
+        let energyParticles = [];
+
+        function initTree() {
+            const rect = treeCanvas.getBoundingClientRect();
+            treeCanvas.width = rect.width * window.devicePixelRatio;
+            treeCanvas.height = rect.height * window.devicePixelRatio;
+            treeCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            const w = rect.width;
+            const h = rect.height;
+            const cx = w / 2;
+            const baseY = h - 50;
+
+            // Define tree structure
+            treeBranches = [
+                // Main trunk
+                { x1: cx, y1: baseY, x2: cx, y2: h * 0.55, color: '#a78bfa', width: 6, energy: 0 },
+
+                // Problem branches
+                { x1: cx, y1: h * 0.55, x2: cx - 120, y2: h * 0.4, color: '#a78bfa', width: 4, energy: 0 },
+                { x1: cx, y1: h * 0.55, x2: cx, y2: h * 0.35, color: '#a78bfa', width: 4, energy: 0 },
+                { x1: cx, y1: h * 0.55, x2: cx + 120, y2: h * 0.4, color: '#a78bfa', width: 4, energy: 0 },
+
+                // Solution branches
+                { x1: cx - 120, y1: h * 0.4, x2: cx - 180, y2: h * 0.28, color: '#34d399', width: 3, energy: 0 },
+                { x1: cx - 120, y1: h * 0.4, x2: cx - 100, y2: h * 0.25, color: '#34d399', width: 3, energy: 0 },
+                { x1: cx, y1: h * 0.35, x2: cx - 50, y2: h * 0.22, color: '#34d399', width: 3, energy: 0 },
+                { x1: cx, y1: h * 0.35, x2: cx + 50, y2: h * 0.22, color: '#34d399', width: 3, energy: 0 },
+                { x1: cx + 120, y1: h * 0.4, x2: cx + 100, y2: h * 0.25, color: '#34d399', width: 3, energy: 0 },
+                { x1: cx + 120, y1: h * 0.4, x2: cx + 180, y2: h * 0.28, color: '#34d399', width: 3, energy: 0 },
+
+                // Patch branches
+                { x1: cx - 180, y1: h * 0.28, x2: cx - 210, y2: h * 0.18, color: '#fbbf24', width: 2, energy: 0 },
+                { x1: cx - 100, y1: h * 0.25, x2: cx - 90, y2: h * 0.14, color: '#fbbf24', width: 2, energy: 0 },
+                { x1: cx + 50, y1: h * 0.22, x2: cx + 70, y2: h * 0.12, color: '#fbbf24', width: 2, energy: 0 },
+                { x1: cx + 180, y1: h * 0.28, x2: cx + 210, y2: h * 0.18, color: '#fbbf24', width: 2, energy: 0 },
+            ];
+
+            // Define nodes
+            treeNodes = [
+                // Dream root
+                { x: cx, y: baseY, type: 'dream', radius: 18, pulsePhase: 0 },
+
+                // Problems
+                { x: cx - 120, y: h * 0.4, type: 'problem', radius: 10, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx, y: h * 0.35, type: 'problem', radius: 10, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 120, y: h * 0.4, type: 'problem', radius: 10, pulsePhase: Math.random() * Math.PI * 2 },
+
+                // Solutions
+                { x: cx - 180, y: h * 0.28, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx - 100, y: h * 0.25, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx - 50, y: h * 0.22, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 50, y: h * 0.22, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 100, y: h * 0.25, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 180, y: h * 0.28, type: 'solution', radius: 8, pulsePhase: Math.random() * Math.PI * 2 },
+
+                // Patches
+                { x: cx - 210, y: h * 0.18, type: 'patch', radius: 6, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx - 90, y: h * 0.14, type: 'patch', radius: 6, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 70, y: h * 0.12, type: 'patch', radius: 6, pulsePhase: Math.random() * Math.PI * 2 },
+                { x: cx + 210, y: h * 0.18, type: 'patch', radius: 6, pulsePhase: Math.random() * Math.PI * 2 },
+            ];
+        }
+
+        function getNodeColor(type) {
+            switch(type) {
+                case 'dream': return '#ffd700';
+                case 'problem': return '#a78bfa';
+                case 'solution': return '#34d399';
+                case 'patch': return '#fbbf24';
+                default: return '#ffffff';
+            }
+        }
+
+        function drawTree(time) {
+            const rect = treeCanvas.getBoundingClientRect();
+            treeCtx.clearRect(0, 0, rect.width, rect.height);
+
+            // Draw branches with glow
+            treeBranches.forEach(branch => {
+                treeCtx.beginPath();
+                treeCtx.moveTo(branch.x1, branch.y1);
+                treeCtx.lineTo(branch.x2, branch.y2);
+
+                // Glow effect
+                treeCtx.strokeStyle = branch.color;
+                treeCtx.lineWidth = branch.width + 8;
+                treeCtx.lineCap = 'round';
+                treeCtx.globalAlpha = 0.1;
+                treeCtx.stroke();
+
+                // Main line
+                treeCtx.lineWidth = branch.width;
+                treeCtx.globalAlpha = 0.8;
+                treeCtx.stroke();
+
+                treeCtx.globalAlpha = 1;
+            });
+
+            // Draw energy particles
+            if (Math.random() < 0.1) {
+                const branch = treeBranches[Math.floor(Math.random() * treeBranches.length)];
+                energyParticles.push({
+                    x: branch.x1,
+                    y: branch.y1,
+                    targetX: branch.x2,
+                    targetY: branch.y2,
+                    progress: 0,
+                    color: branch.color,
+                    size: 3
+                });
+            }
+
+            energyParticles = energyParticles.filter(p => p.progress < 1);
+            energyParticles.forEach(p => {
+                p.progress += 0.02;
+                p.x = p.x + (p.targetX - p.x) * 0.02;
+                p.y = p.y + (p.targetY - p.y) * 0.02;
+
+                treeCtx.beginPath();
+                treeCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                treeCtx.fillStyle = p.color;
+                treeCtx.shadowColor = p.color;
+                treeCtx.shadowBlur = 15;
+                treeCtx.fill();
+                treeCtx.shadowBlur = 0;
+            });
+
+            // Draw nodes
+            treeNodes.forEach(node => {
+                node.pulsePhase += 0.03;
+                const pulse = Math.sin(node.pulsePhase) * 0.3 + 1;
+                const color = getNodeColor(node.type);
+
+                // Outer glow
+                treeCtx.beginPath();
+                treeCtx.arc(node.x, node.y, node.radius * pulse * 2, 0, Math.PI * 2);
+                treeCtx.fillStyle = color;
+                treeCtx.globalAlpha = 0.1;
+                treeCtx.fill();
+
+                // Middle glow
+                treeCtx.beginPath();
+                treeCtx.arc(node.x, node.y, node.radius * pulse * 1.3, 0, Math.PI * 2);
+                treeCtx.globalAlpha = 0.2;
+                treeCtx.fill();
+
+                // Core
+                treeCtx.beginPath();
+                treeCtx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                treeCtx.globalAlpha = 1;
+                treeCtx.fill();
+            });
+
+            treeAnimationId = requestAnimationFrame(() => drawTree(performance.now()));
+        }
+
+        // Init tree when section is visible
+        const treeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    initTree();
+                    drawTree(0);
+                } else if (treeAnimationId) {
+                    cancelAnimationFrame(treeAnimationId);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        treeObserver.observe(document.getElementById('tree'));
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('tree').getBoundingClientRect().top < window.innerHeight) {
+                initTree();
+            }
+        });
+
+        // ==================== CYCLE ANIMATION ====================
+        const cycleNodes = document.querySelectorAll('.cycle-node-group');
+        let currentCycleIndex = 0;
+
+        function animateCycle() {
+            cycleNodes.forEach((node, i) => {
+                node.classList.toggle('active', i === currentCycleIndex);
+            });
+            currentCycleIndex = (currentCycleIndex + 1) % cycleNodes.length;
+        }
+
+        setInterval(animateCycle, 1500);
+
+        // ==================== EROSION SLIDER ====================
+        const claritySlider = document.getElementById('clarity-slider');
+        const erosionFog = document.getElementById('erosion-fog');
+        const erosionRays = document.getElementById('erosion-rays');
+        const erosionFlameContainer = document.getElementById('erosion-flame-container');
+        const labelErosion = document.getElementById('label-erosion');
+        const labelClarity = document.getElementById('label-clarity');
+
+        claritySlider.addEventListener('input', (e) => {
+            const value = e.target.value / 100;
+
+            // Fog opacity (inverse)
+            erosionFog.style.opacity = 1 - value;
+
+            // Rays opacity
+            erosionRays.style.opacity = value * 0.8;
+
+            // Flame scale
+            const scale = 0.5 + value * 0.8;
+            erosionFlameContainer.style.transform = `translateX(-50%) scale(${scale})`;
+
+            // Labels
+            labelErosion.style.opacity = 1 - value;
+            labelClarity.style.opacity = 0.4 + value * 0.6;
+        });
+
+        // ==================== SMOOTH SCROLL ====================
+        document.getElementById('scroll-cta').addEventListener('click', () => {
+            document.getElementById('intro').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // ==================== PARALLAX ====================
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroTitle = document.querySelector('.hero-title');
+            if (heroTitle && scrolled < window.innerHeight) {
+                heroTitle.style.transform = `translateY(${scrolled * 0.3}px)`;
+                heroTitle.style.opacity = 1 - scrolled / (window.innerHeight * 0.8);
+            }
+        });
+    </script>
+</body>
+</html>
